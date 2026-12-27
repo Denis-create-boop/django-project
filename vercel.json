@@ -1,0 +1,7 @@
+{
+  "framework": "django",
+  "buildCommand": "ELECK_DEMO=1 ELECK_BUILD=1 python manage.py migrate --noinput && ELECK_DEMO=1 ELECK_BUILD=1 python manage.py seed_catalog",
+  "functions": {
+    "proger/wsgi.py": {"includeFiles": "demo-catalog.sqlite3", "excludeFiles": "db.sqlite3"}
+  }
+}

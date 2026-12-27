@@ -149,3 +149,32 @@ DEFAULT_AUTO_FIELD = 'django.db.models.BigAutoField'
 
 MEDIA_URL = '/media/'
 MEDIA_ROOT = BASE_DIR / 'media'
+
+# Public portfolio deployment: isolated synthetic catalog, no original database.
+PUBLIC_DEMO = os.environ.get('VERCEL') == '1' or os.environ.get('ELECK_DEMO') == '1'
+if PUBLIC_DEMO:
+    from django.core.exceptions import ImproperlyConfigured
+    SECRET_KEY = os.environ.get('DJANGO_SECRET_KEY', '')
+    if len(SECRET_KEY) < 40:
+        raise ImproperlyConfigured('Set a production-only DJANGO_SECRET_KEY (40+ characters).')
+    DEBUG = False
+    ALLOWED_HOSTS = ['localhost', '127.0.0.1', 'testserver']
+    for key in ('VERCEL_URL', 'VERCEL_PROJECT_PRODUCTION_URL'):
+        if os.environ.get(key):
+            ALLOWED_HOSTS.append(os.environ[key])
+    SECURE_PROXY_SSL_HEADER = ('HTTP_X_FORWARDED_PROTO', 'https')
+    CSRF_COOKIE_SECURE = True
+    SESSION_COOKIE_SECURE = True
+    SESSION_ENGINE = 'django.contrib.sessions.backends.signed_cookies'
+    STATIC_URL = '/static/'
+    STATIC_ROOT = BASE_DIR / 'static-build'
+    MEDIA_ROOT = BASE_DIR / 'main' / 'static' / 'main' / 'demo_media'
+    MEDIA_URL = '/static/main/demo_media/'
+    demo_db = BASE_DIR / 'demo-catalog.sqlite3'
+    if os.environ.get('ELECK_BUILD') == '1':
+        DATABASES['default']['NAME'] = demo_db
+    else:
+        DATABASES['default']['NAME'] = f'file:{demo_db.as_posix()}?mode=ro'
+        DATABASES['default']['OPTIONS'] = {'uri': True}
+    MIDDLEWARE.insert(0, 'main.demo.PublicDemoMiddleware')
+    TEMPLATES[0]['OPTIONS']['context_processors'].append('main.demo.context')

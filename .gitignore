@@ -4,3 +4,8 @@ __pycache__/
 venv/
 media/
 .env
+
+# Generated deployment artifacts (never commit demo DB or assets).
+demo-catalog.sqlite3
+static-build/
+main/static/main/demo_media/
